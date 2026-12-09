@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#070b1c">
+<title>Адвент-календарь тренера</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0}
+:root{
+  --bg:#070b1c;
+  --txt:#e9efff;
+  --gold:#f4cd7e;
+  --gold-lt:#f9dc9c;
+  --ice:#8ac9ff;
+  --card-bg1:rgba(255,255,255,.075);
+  --card-bg2:rgba(255,255,255,.016);
+  --stroke:rgba(255,255,255,.08);
+}
+body{
+  min-height:100%;
+  font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  background:var(--bg);
+  color:var(--txt);
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+  -webkit-text-size-adjust:100%;
+  text-rendering:optimizeLegibility;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+
+/* ================= фон ================= */
+.bg{position:fixed;inset:0;z-index:-3;overflow:hidden;pointer-events:none}
+.bg::before{
+  content:'';position:absolute;inset:-10%;
+  background:
+    radial-gradient(55% 45% at 12% -5%, rgba(58,86,180,.55), transparent 62%),
+    radial-gradient(48% 42% at 88% 6%, rgba(124,58,168,.42), transparent 62%),
+    radial-gradient(65% 55% at 50% 108%, rgba(196,140,58,.30), transparent 66%),
+    linear-gradient(180deg,#070b1c 0%,#0a1026 45%,#070a18 100%);
+}
+.bg::after{
+  content:'';position:absolute;inset:0;opacity:.5;
+  background-image:
+    radial-gradient(1.6px 1.6px at 30px 40px, rgba(255,255,255,.7), transparent),
+    radial-gradient(1.2px 1.2px at 140px 190px, rgba(255,255,255,.5), transparent),
+    radial-gradient(1.8px 1.8px at 260px 90px, rgba(255,244,214,.65), transparent),
+    radial-gradient(1.1px 1.1px at 90px 300px, rgba(255,255,255,.4), transparent),
+    radial-gradient(1.4px 1.4px at 330px 260px, rgba(180,215,255,.55), transparent);
+  background-size:380px 380px;
+  animation:twinkle 7s ease-in-out infinite alternate;
+}
+@keyframes twinkle{from{opacity:.3}to{opacity:.6}}
+
+#snow{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.75}
+
+.flake-bg{
+  position:fixed;z-index:-2;right:-12vw;bottom:-14vh;
+  width:min(70vw,560px);height:min(70vw,560px);
+  color:var(--gold);opacity:.05;pointer-events:none;
+  animation:spin 160s linear infinite;
+}
+.flake-bg svg{display:block;width:100%;height:100%}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ================= гирлянда ================= */
+.garland{
+  position:relative;z-index:2;display:flex;justify-content:center;
+  flex-wrap:nowrap;gap:clamp(8px,2.6vw,26px);
+  padding:10px 12px 0;overflow:hidden;height:20px;
+}
+.bulb{
+  width:5px;height:5px;flex:none;border-radius:50%;
+  background:#fff2c9;box-shadow:0 0 9px 1.5px rgba(255,214,130,.7);
+  animation:blink 4s ease-in-out infinite;opacity:.85;
+}
+.bulb:nth-child(3n){background:#b6e2ff;box-shadow:0 0 9px 1.5px rgba(150,205,255,.6)}
+.bulb:nth-child(3n+1){background:#ffc9c9;box-shadow:0 0 9px 1.5px rgba(255,160,170,.5)}
+@keyframes blink{0%,100%{opacity:.2;transform:scale(.85)}45%{opacity:.95;transform:scale(1)}}
+
+/* ================= шапка ================= */
+.page{width:100%}
+
+.hero{text-align:center;padding:14px 20px 20px}
+.hero h1{
+  margin:0;
+  font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif;
+  font-weight:500;
+  font-size:clamp(26px,7.4vw,58px);
+  line-height:1.02;
+  letter-spacing:.004em;
+  color:#f0c97e;
+  animation:sheen 16s ease-in-out infinite;
+}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  .hero h1{
+    background:linear-gradient(178deg,#ffffff 4%,#fdf0d0 32%,#f0c97e 62%,#c9973f 96%);
+    background-size:100% 200%;
+    -webkit-background-clip:text;background-clip:text;
+    color:transparent;
+  }
+}
+@keyframes sheen{0%,100%{background-position:50% 0%}50%{background-position:50% 60%}}
+.hero p{
+  max-width:480px;
+  margin:10px auto 0;
+  color:#a4b0d2;
+  font-size:clamp(11.5px,3.15vw,14.5px);
+  line-height:1.65;
+  font-weight:300;
+}
+.hero em{color:#e8d7ac;font-style:normal}
+
+/* ================= сетка ================= */
+.wrap{
+  width:100%;
+  max-width:1140px;
+  margin:0 auto;
+  padding:0 clamp(10px,3.2vw,28px) 40px;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:clamp(7px,2.3vw,13px);
+  justify-content:center;
+  align-content:start;
+  width:100%;
+}
+
+/* ================= карточка ================= */
+.card{
+  position:relative;
+  display:block;
+  width:100%;
+  aspect-ratio:1 / 1.14;
+  min-height:96px;
+  padding:0;
+  border:0;
+  border-radius:clamp(11px,3vw,14px);
+  cursor:pointer;
+  overflow:hidden;
+  font:inherit;
+  color:inherit;
+  text-align:center;
+  background:linear-gradient(160deg,var(--card-bg1),var(--card-bg2));
+  box-shadow:inset 0 0 0 1px var(--stroke);
+  -webkit-tap-highlight-color:transparent;
+  transition:transform .35s cubic-bezier(.22,1,.36,1), box-shadow .35s;
+}
+.card::after{
+  content:'';
+  position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(120% 80% at 50% -10%, rgba(244,205,126,.22), transparent 66%);
+  opacity:0;transition:opacity .35s;
+}
+.card:hover,.card:focus-visible{
+  transform:translateY(-3px);
+  outline:none;
+  box-shadow:inset 0 0 0 1px rgba(244,205,126,.5), 0 16px 28px -22px rgba(244,205,126,.5);
+}
+.card:hover::after,.card:focus-visible::after{opacity:1}
+.card:active{transform:translateY(0) scale(.985)}
+
+.card__num{
+  position:absolute;top:7px;left:9px;
+  font-family:'Cormorant Garamond',Georgia,serif;
+  font-size:clamp(11px,3.2vw,16px);
+  line-height:1;letter-spacing:.06em;
+  color:rgba(244,205,126,.72);
+}
+.card__tag{
+  position:absolute;top:9px;right:8px;
+  max-width:58%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-family:'Cormorant Garamond',Georgia,serif;
+  font-size:clamp(6.5px,1.85vw,9.5px);
+  letter-spacing:.12em;text-transform:uppercase;
+  color:rgba(176,190,222,.55);
+}
+.card__ico{
+  position:absolute;left:50%;top:43%;
+  transform:translate(-50%,-50%);
+  width:clamp(19px,6.4vw,30px);
+  height:clamp(19px,6.4vw,30px);
+  color:rgba(244,205,126,.82);
+  transition:transform .35s cubic-bezier(.22,1,.36,1), color .35s;
+  pointer-events:none;
+}
+.card:hover .card__ico{transform:translate(-50%,-50%) scale(1.07);color:var(--gold-lt)}
+.card__title{
+  position:absolute;left:5px;right:5px;bottom:7px;
+  font-family:'Cormorant Garamond',Georgia,serif;
+  font-size:clamp(9.5px,2.9vw,15px);
+  line-height:1.06;
+  font-weight:500;
+  color:#e4eafb;
+  letter-spacing:.005em;
+  overflow-wrap:break-word;
+  hyphens:auto;
+}
+
+/* ================= модалка ================= */
+.modal{
+  position:fixed;inset:0;z-index:60;
+  display:flex;align-items:center;justify-content:center;
+  padding:12px;
+  opacity:0;visibility:hidden;
+  transition:opacity .3s ease, visibility .3s;
+}
+.modal.is-open{opacity:1;visibility:visible}
+.modal__bd{
+  position:absolute;inset:0;
+  background:rgba(4,7,18,.78);
+  -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);
+}
+.modal__panel{
+  position:relative;
+  width:100%;max-width:600px;
+  max-height:calc(100vh - 24px);
+  max-height:calc(100dvh - 24px);
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  border-radius:20px;
+  padding:26px 22px calc(24px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,#151d42 0%,#0d1332 38%,#0a0f26 100%);
+  box-shadow:0 0 0 1px rgba(244,205,126,.22), 0 40px 80px -40px #000;
+  transform:translateY(12px) scale(.99);
+  transition:transform .35s cubic-bezier(.22,1,.36,1);
+  scrollbar-width:thin;
+  scrollbar-color:rgba(244,205,126,.35) transparent;
+}
+.modal.is-open .modal__panel{transform:none}
+.modal__panel::-webkit-scrollbar{width:6px}
+.modal__panel::-webkit-scrollbar-thumb{background:rgba(244,205,126,.3);border-radius:99px}
+.modal__panel::-webkit-scrollbar-track{background:transparent}
+.modal__close{
+  position:absolute;top:12px;right:12px;
+  width:34px;height:34px;
+  border-radius:50%;
+  border:1px solid rgba(255,255,255,.12);
+  background:rgba(255,255,255,.05);
+  color:#c8d2f0;font-size:15px;line-height:1;
+  cursor:pointer;z-index:5;
+  transition:background .25s,color .25s,transform .25s;
+}
+.modal__close:hover{background:rgba(255,255,255,.12);color:#fff;transform:rotate(90deg)}
+
+.mhead{padding-right:38px}
+.mday{
+  font-family:'Cormorant Garamond',Georgia,serif;
+  font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;
+  color:var(--gold);opacity:.85;
+}
+.mtitle{
+  margin:6px 0 10px;
+  font-family:'Cormorant Garamond',Georgia,serif;
+  font-weight:500;
+  font-size:clamp(25px,7vw,38px);
+  line-height:1.06;
+  color:#fdf6e6;
+}
+.mlead{color:#a9b4d6;font-size:13px;line-height:1.65;font-weight:300;margin:0}
+
+.block{padding-top:16px;margin-top:16px;border-top:1px solid rgba(255,255,255,.07)}
+.blabel{
+  display:flex;align-items:center;gap:8px;
+  margin-bottom:9px;
+  font-family:'Cormorant Garamond',Georgia,serif;
+  font-size:10px;letter-spacing:.24em;text-transform:uppercase;
+  color:var(--gold);
+}
+.blabel::before{content:'';width:13px;height:1px;background:var(--gold);opacity:.7;flex:none}
+.btext{font-size:13.5px;line-height:1.74;color:#dbe3fa;font-weight:300}
+.btext b{color:#fff;font-weight:500}
+.btext i{color:var(--gold);font-style:normal}
+.btext p{margin:0}
+
+.insp{
+  display:flex;gap:11px;align-items:flex-start;
+  padding:12px 13px;border-radius:13px;
+  background:rgba(255,255,255,.04);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);
+}
+.insp__ico{flex:none;width:17px;height:17px;color:rgba(244,205,126,.8);margin-top:2px}
+.insp__body{min-width:0}
+.insp__type{
+  font-family:'Cormorant Garamond',Georgia,serif;
+  font-size:9px;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--ice);opacity:.8;margin-bottom:3px;
+}
+.insp__title{
+  font-family:'Cormorant Garamond',Georgia,serif;
+  font-size:16px;font-weight:500;line-height:1.25;color:#f4f7ff;
+}
+.insp__note{font-size:12.2px;color:#9fabcc;line-height:1.58;margin-top:5px;font-weight:300}
+.insp__link{
+  display:inline-block;margin-top:9px;
+  font-family:'Cormorant Garamond',Georgia,serif;
+  font-size:12.5px;letter-spacing:.05em;
+  color:var(--gold);text-decoration:none;
+  border-bottom:1px solid rgba(244,205,126,.3);
+  padding-bottom:1px;
+  transition:color .25s,border-color .25s;
+}
+.insp__link:hover{color:#fff;border-color:#fff}
+
+.quote{
+  font-family:'Cormorant Garamond',Georgia,serif;
+  font-size:clamp(16px,4.9vw,20px);
+  line-height:1.42;
+  font-style:italic;
+  color:#f7ecd0;
+  padding-left:15px;
+  border-left:1px solid rgba(244,205,126,.4);
+}
+.whisper{
+  display:flex;align-items:flex-start;gap:7px;
+  margin-top:11px;
+  font-size:11.5px;line-height:1.55;color:#828eaf;font-weight:300;
+}
+.whisper svg{width:12px;height:12px;flex:none;margin-top:2px;color:rgba(244,205,126,.6)}
+
+/* ================= адаптив ================= */
+@media (min-width:560px){
+  .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .hero{padding:20px 20px 24px}
+}
+@media (min-width:800px){
+  .grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .card{aspect-ratio:1 / 1.16}
+  .hero{padding:28px 20px 30px}
+  .modal__panel{padding:32px 30px 28px;border-radius:24px}
+}
+@media (max-width:400px){
+  .card__tag{display:none}
+  .card{aspect-ratio:1 / 1.2}
+  .card__title{font-size:9.5px;bottom:6px}
+  .hero{padding:8px 16px 16px}
+}
+@media (max-width:340px){
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<div class="bg"></div>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<div class="flake-bg" aria-hidden="true">
+  <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width=".5" stroke-linecap="round">
+    <path d="M50 4v92M8 27l84 46M92 27L8 73"/>
+    <path d="M50 14l-7-6M50 14l7-6M50 86l-7 6M50 86l7 6"/>
+    <path d="M22 35l-9 1M22 35l-3-9M78 65l9-1M78 65l3 9"/>
+    <path d="M22 65l-9-1M22 65l-3 9M78 35l9 1M78 35l3-9"/>
+    <path d="M34 20l-3-9M34 20l-9 2M66 80l3 9M66 80l9-2"/>
+    <path d="M34 80l-3 9M34 80l-9-2M66 20l3-9M66 20l9 2"/>
+  </svg>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i1" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.05" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h9"/><circle cx="4.4" cy="6" r=".9" fill="currentColor" stroke="none"/><circle cx="4.4" cy="12" r=".9" fill="currentColor" stroke="none"/><circle cx="4.4" cy="18" r=".9" fill="currentColor" stroke="none"/></g></symbol>
+    <symbol id="i2" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"><path d="M19 4c-8 1-12 5-13 13l-1 3 3-1c8-1 12-5 11-15z"/><path d="M7.4 16.6L18 6"/></g></symbol>
+    <symbol id="i3" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.05" stroke-linejoin="round"><path d="M12 3.4l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.7l6-.8z"/></g></symbol>
+    <symbol id="i4" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.2"/><path d="M12 3.8l-2.3 4.4 3.1 2-2.7 3.4 2.1 2.6-1 4"/></g></symbol>
+    <symbol id="i5" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.05" stroke-linejoin="round"><path d="M4 5.8h4.2v12.4H4zM9.9 5.8h4.2v12.4H9.9z"/><path d="M15.6 7.1l4-1.1 2 11.5-4 1.1z"/></g></symbol>
+    <symbol id="i6" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.2" cy="17.2" r="2.3"/><circle cx="17.4" cy="14.8" r="2.3"/><path d="M9.5 17.2V7.4l10.2-2.1v9.5"/></g></symbol>
+    <symbol id="i7" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.05" stroke-linejoin="round"><rect x="3.8" y="3.8" width="6.6" height="6.6" rx="1.3"/><rect x="13.6" y="3.8" width="6.6" height="6.6" rx="1.3"/><rect x="3.8" y="13.6" width="6.6" height="6.6" rx="1.3"/><path d="M16.9 13.3l3.3 3.3-3.3 3.3-3.3-3.3z"/></g></symbol>
+    <symbol id="i8" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.05" stroke-linejoin="round"><path d="M13.6 2.6L5.4 13.8h5.3l-1 7.6 8.2-11.6h-5.4z"/></g></symbol>
+    <symbol id="i9" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.05" stroke-linecap="round"><circle cx="12" cy="8.2" r="3.4"/><path d="M4.9 20.2c.6-4.2 3.6-6.4 7.1-6.4s6.5 2.2 7.1 6.4"/></g></symbol>
+    <symbol id="i10" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.05" stroke-linejoin="round"><rect x="3.2" y="6" width="17.6" height="12.4" rx="1.8"/><path d="M3.8 7.4L12 13l8.2-5.6"/></g></symbol>
+    <symbol id="i11" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.05" stroke-linecap="round"><circle cx="12" cy="12" r="8.3"/><path d="M9.3 8.3h4.1a2.4 2.4 0 010 4.8H9.5m0 0h4.6M11.2 6.6v10.8"/></g></symbol>
+    <symbol id="i12" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.05" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="M10.2 8.6l5.1 3.4-5.1 3.4z"/></g></symbol>
+    <symbol id="i13" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.05" stroke-linejoin="round"><rect x="3.4" y="4.6" width="17.2" height="14.8" rx="1.6"/><path d="M3.9 16.2l4.4-4.7 3.4 3.4 3-2.8 5.2 5.2"/><circle cx="9" cy="9.2" r="1.35"/></g></symbol>
+    <symbol id="i14" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.05" stroke-linejoin="round"><rect x="3.6" y="3.6" width="7" height="7" rx="1.2"/><rect x="13.4" y="3.6" width="7" height="7" rx="1.2"/><rect x="3.6" y="13.4" width="7" height="7" rx="1.2"/><rect x="13.4" y="13.4" width="7" height="7" rx="1.2"/></g></symbol>
+    <symbol id="i15" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.05" stroke-linejoin="round"><rect x="4" y="8.6" width="16" height="10.4" rx="1.5"/><path d="M4.4 9.2L12 14.2l7.6-5"/><path d="M9 21h6"/></g></symbol>
+    <symbol id="i16" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.05" stroke-linejoin="round"><path d="M12 6.6C10 5 7.4 4.4 4 4.6v13c3.4-.2 6 .4 8 2 2-1.6 4.6-2.2 8-2v-13c-3.4-.2-6 .4-8 2z"/><path d="M12 6.6v13"/></g></symbol>
+    <symbol id="i17" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.05" stroke-linejoin="round"><path d="M19.8 15A8.3 8.3 0 019.2 4.3a8.5 8.5 0 1010.6 10.7z"/></g></symbol>
+    <symbol id="i18" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.05" stroke-linejoin="round"><path d="M3.4 5.2h11v7H8.4l-2.6 2.7v-2.7H3.4z"/><path d="M17.2 9.2h3.4v7h-1.6v2.7L16.4 16.2h-4.2v-3.8"/></g></symbol>
+    <symbol id="i19" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.05"><circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="4.4"/><circle cx="12" cy="12" r=".9" fill="currentColor" stroke="none"/></g></symbol>
+    <symbol id="i20" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.05" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="M15.4 8.6l-1.7 4.6-4.6 1.7 1.7-4.6z"/></g></symbol>
+    <symbol id="i21" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"><path d="M6.6 20.4V4.4h10.8v16"/><path d="M3.8 20.4h16.4"/><circle cx="14.2" cy="12.4" r=".85" fill="currentColor" stroke="none"/></g></symbol>
+    <symbol id="i22" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.05" stroke-linejoin="round"><path d="M12 20.4S4.2 15.6 4.2 10.6A4.3 4.3 0 0112 8a4.3 4.3 0 017.8 2.6c0 5-7.8 9.8-7.8 9.8z"/></g></symbol>
+    <symbol id="i23" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.05" stroke-linejoin="round"><rect x="3.6" y="5.6" width="16.8" height="14.6" rx="1.8"/><path d="M3.6 10h16.8M8.4 3.4v4M15.6 3.4v4"/><circle cx="8.4" cy="14.2" r=".85" fill="currentColor" stroke="none"/><circle cx="12" cy="14.2" r=".85" fill="currentColor" stroke="none"/></g></symbol>
+    <symbol id="i24" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"><path d="M9.4 3.4l-3.2 8.2h6.4L9.4 3.4zM9.4 11.6v8.2M6.2 19.8h6.4"/><path d="M16.6 5l-2.8 7.2h5.6L16.6 5zM16.6 12.2v7.6M13.8 19.8h5.6"/></g></symbol>
+  </defs>
+</svg>
+
+<div class="page">
+
+  <div class="garland" id="garland" aria-hidden="true"></div>
+
+  <header class="hero">
+    <h1>Адвент-календарь тренера</h1>
+    <p>Двадцать четыре вечера декабря — чтобы спокойно разобрать год.
+       Заведи для этого <em>блокнот</em>: запиши, что получилось, что давно откладывалось
+       и что хочется забрать с собой в следующий.</p>
+  </header>
+
+  <main class="wrap">
+    <div class="grid" id="grid">
+
+      <button class="card" data-day="1" aria-label="День 1. Карта года"><span class="card__num">01</span><span class="card__tag">Итоги</span><svg class="card__ico" aria-hidden="true"><use href="#i1"/></svg><span class="card__title">Карта года</span></button>
+      <button class="card" data-day="2" aria-label="День 2. Почерк тренера"><span class="card__num">02</span><span class="card__tag">Личный бренд</span><svg class="card__ico" aria-hidden="true"><use href="#i2"/></svg><span class="card__title">Почерк тренера</span></button>
+      <button class="card" data-day="3" aria-label="День 3. Момент, когда получилось"><span class="card__num">03</span><span class="card__tag">Методика</span><svg class="card__ico" aria-hidden="true"><use href="#i3"/></svg><span class="card__title">Момент, когда получилось</span></button>
+      <button class="card" data-day="4" aria-label="День 4. Провал, который научил"><span class="card__num">04</span><span class="card__tag">Устойчивость</span><svg class="card__ico" aria-hidden="true"><use href="#i4"/></svg><span class="card__title">Провал, который научил</span></button>
+      <button class="card" data-day="5" aria-label="День 5. Полка года"><span class="card__num">05</span><span class="card__tag">Обучение</span><svg class="card__ico" aria-hidden="true"><use href="#i5"/></svg><span class="card__title">Полка года</span></button>
+      <button class="card" data-day="6" aria-label="День 6. Плейлист тренера"><span class="card__num">06</span><span class="card__tag">Творчество</span><svg class="card__ico" aria-hidden="true"><use href="#i6"/></svg><span class="card__title">Плейлист тренера</span></button>
+      <button class="card" data-day="7" aria-label="День 7. Укради механику"><span class="card__num">07</span><span class="card__tag">Механики</span><svg class="card__ico" aria-hidden="true"><use href="#i7"/></svg><span class="card__title">Укради механику</span></button>
+      <button class="card" data-day="8" aria-label="День 8. Аудит энергии"><span class="card__num">08</span><span class="card__tag">Ресурс</span><svg class="card__ico" aria-hidden="true"><use href="#i8"/></svg><span class="card__title">Аудит энергии</span></button>
+      <button class="card" data-day="9" aria-label="День 9. Клиент следующего года"><span class="card__num">09</span><span class="card__tag">Стратегия</span><svg class="card__ico" aria-hidden="true"><use href="#i9"/></svg><span class="card__title">Клиент следующего года</span></button>
+      <button class="card" data-day="10" aria-label="День 10. Пять сообщений"><span class="card__num">10</span><span class="card__tag">Отношения</span><svg class="card__ico" aria-hidden="true"><use href="#i10"/></svg><span class="card__title">Пять сообщений</span></button>
+      <button class="card" data-day="11" aria-label="День 11. Цена и ценность"><span class="card__num">11</span><span class="card__tag">Деньги</span><svg class="card__ico" aria-hidden="true"><use href="#i11"/></svg><span class="card__title">Цена и ценность</span></button>
+      <button class="card" data-day="12" aria-label="День 12. Пять минут себя"><span class="card__num">12</span><span class="card__tag">Мастерство</span><svg class="card__ico" aria-hidden="true"><use href="#i12"/></svg><span class="card__title">Пять минут себя</span></button>
+      <button class="card" data-day="13" aria-label="День 13. Мудборд года"><span class="card__num">13</span><span class="card__tag">Творчество</span><svg class="card__ico" aria-hidden="true"><use href="#i13"/></svg><span class="card__title">Мудборд года</span></button>
+      <button class="card" data-day="14" aria-label="День 14. Конструктор форматов"><span class="card__num">14</span><span class="card__tag">Форматы</span><svg class="card__ico" aria-hidden="true"><use href="#i14"/></svg><span class="card__title">Конструктор форматов</span></button>
+      <button class="card" data-day="15" aria-label="День 15. Письмо себе"><span class="card__num">15</span><span class="card__tag">Творчество</span><svg class="card__ico" aria-hidden="true"><use href="#i15"/></svg><span class="card__title">Письмо себе</span></button>
+      <button class="card" data-day="16" aria-label="День 16. История на три минуты"><span class="card__num">16</span><span class="card__tag">Сторителлинг</span><svg class="card__ico" aria-hidden="true"><use href="#i16"/></svg><span class="card__title">История на три минуты</span></button>
+      <button class="card" data-day="17" aria-label="День 17. Двадцать минут тишины"><span class="card__num">17</span><span class="card__tag">Ресурс</span><svg class="card__ico" aria-hidden="true"><use href="#i17"/></svg><span class="card__title">Двадцать минут тишины</span></button>
+      <button class="card" data-day="18" aria-label="День 18. Три вопроса"><span class="card__num">18</span><span class="card__tag">Обратная связь</span><svg class="card__ico" aria-hidden="true"><use href="#i18"/></svg><span class="card__title">Три вопроса</span></button>
+      <button class="card" data-day="19" aria-label="День 19. Одна фраза"><span class="card__num">19</span><span class="card__tag">Позиционирование</span><svg class="card__ico" aria-hidden="true"><use href="#i19"/></svg><span class="card__title">Одна фраза</span></button>
+      <button class="card" data-day="20" aria-label="День 20. Один навык"><span class="card__num">20</span><span class="card__tag">Обучение</span><svg class="card__ico" aria-hidden="true"><use href="#i20"/></svg><span class="card__title">Один навык</span></button>
+      <button class="card" data-day="21" aria-label="День 21. Как ты входишь"><span class="card__num">21</span><span class="card__tag">Ритуалы</span><svg class="card__ico" aria-hidden="true"><use href="#i21"/></svg><span class="card__title">Как ты входишь</span></button>
+      <button class="card" data-day="22" aria-label="День 22. Профессия"><span class="card__num">22</span><span class="card__tag">Смысл</span><svg class="card__ico" aria-hidden="true"><use href="#i22"/></svg><span class="card__title">Профессия</span></button>
+      <button class="card" data-day="23" aria-label="День 23. Первый квартал"><span class="card__num">23</span><span class="card__tag">Планирование</span><svg class="card__ico" aria-hidden="true"><use href="#i23"/></svg><span class="card__title">Первый квартал</span></button>
+      <button class="card" data-day="24" aria-label="День 24. Закрыть год"><span class="card__num">24</span><span class="card__tag">Финал</span><svg class="card__ico" aria-hidden="true"><use href="#i24"/></svg><span class="card__title">Закрыть год</span></button>
+
+    </div>
+  </main>
+
+</div>
+
+<div class="modal" id="modal" aria-hidden="true">
+  <div class="modal__bd" data-close="1"></div>
+  <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <button class="modal__close" data-close="1" aria-label="Закрыть">✕</button>
+    <div class="mhead">
+      <div class="mday" id="mDay">День 1</div>
+      <h2 class="mtitle" id="mTitle"></h2>
+      <p class="mlead" id="mLead"></p>
+    </div>
+
+    <div class="block">
+      <div class="blabel">Практика</div>
+      <div class="btext" id="mPractice"></div>
+    </div>
+
+    <div class="block">
+      <div class="blabel">Вдохновение</div>
+      <div class="insp" id="mInspire"></div>
+    </div>
+
+    <div class="block">
+      <div class="blabel">Вопрос себе</div>
+      <div class="quote" id="mQuote"></div>
+      <div class="whisper">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 4c-8 1-12 5-13 13l-1 3 3-1c8-1 12-5 11-15z"/><path d="M7 17L18 6"/>
+        </svg>
+        <span>Ответь на этот вопрос у себя в блокноте, от руки, не торопясь.</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  var DAYS = {
+    1:{
+      tag:'Итоги', title:'Карта года',
+      lead:'Год заканчивается раньше, чем успеваешь его заметить. Пятнадцать минут и один лист — и он снова перед глазами.',
+      practice:'Возьми лист и раздели на три колонки.<br><br><b>Сделал</b> — десять пунктов, и мелочи тоже в счёт: переписал программу, провёл первый онлайн, наконец поднял цену, отказался от проекта, который выматывал.<br><b>Вырос</b> — пять навыков или сдвигов, которые заметны в том, как ты работаешь сейчас.<br><b>Отпустил</b> — три вещи, проекта или привычки, которые ушли, и это к лучшему.<br><br>Пиши от руки, подряд, всё подряд. Считается каждая мелочь.',
+      inspType:'Книга', inspTitle:'Максим Дорофеев — «Путь джедая»',
+      inspNote:'Про ретроспективу и внимание к своему состоянию: как смотреть на год как на данные и делать из них выводы.',
+      link:'https://www.google.com/search?q=Максим+Дорофеев+Путь+джедая',
+      quote:'Если бы этот год был программой обучения, как бы она называлась?'
+    },
+    2:{
+      tag:'Личный бренд', title:'Почерк тренера',
+      lead:'У каждого тренера есть узнаваемое — то, что клиенты описывают одними и теми же словами. Интересно сверить это с собственной картинкой.',
+      practice:'Выпиши <b>три слова</b>, которыми тебя чаще всего описывают: в отзывах, в письмах, на обсуждении программы.<br><br>Затем <b>три слова</b>, которыми ты <i>хочешь</i>, чтобы описывали.<br><br>Посмотри на разрыв между столбиками — это честная карта роста на следующий год.<br><br>Бонус: рядом запиши обстоятельства, в которых тебя особенно хвалят: какая группа, какая задача, какая роль.',
+      inspType:'Выступление · 17 мин', inspTitle:'Simon Sinek — «How great leaders inspire action»',
+      inspNote:'Про то, как работает «зачем» — и почему это же правило определяет, за кем приходят снова и снова.',
+      link:'https://www.youtube.com/results?search_query=Simon+Sinek+how+great+leaders+inspire+action+TED',
+      quote:'За что тебя зовут снова и снова — и знаешь ли ты сам, за что?'
+    },
+    3:{
+      tag:'Методика', title:'Момент, когда получилось',
+      lead:'Хорошие находки забываются быстрее плохих. Это несправедливо — запишем.',
+      practice:'Выбери одну работу года в любом формате, после которой было ощущение «вот, получилось».<br><br>Разбери по шагам: что было на входе (группа, запрос, настроение), какой момент стал переломным, что именно сделал ты — задал неудобный вопрос, выдержал паузу, сменил способ работы, ввёл неожиданный ход?<br><br>Запиши приём <b>одной фразой</b>, как карточку в колоду. Теперь его можно повторять осознанно.',
+      inspType:'Музыка', inspTitle:'Ólafur Arnalds — «Near Light»',
+      inspNote:'Тихая неоклассика для рефлексии: включи и вспоминай под неё. Хороший саундтрек для часа наедине с собой.',
+      link:'https://www.youtube.com/results?search_query=Olafur+Arnalds+Near+Light',
+      quote:'Что из этого приёма можно повторить в следующие тридцать дней?'
+    },
+    4:{
+      tag:'Устойчивость', title:'Провал, который научил',
+      lead:'Самые дорогие уроки года — те, за которые было неприятно платить.',
+      practice:'Вспомни работу, которая не сработала. Подойдёт любой случай: программа, проект, разговор с клиентом.<br><br>Первый шаг — <b>факты</b>: что происходило, кто что сделал, где потерялся контакт с группой. Дальше — спокойный разбор, как у хирурга: с интересом к механике и с уважением к обоим участникам.<br><br>В конце одна строка: <i>«В следующий раз я сделаю ___»</i>. Одна строка — этого достаточно, чтобы урок стал инструментом.',
+      inspType:'Выступление · 20 мин', inspTitle:'Brené Brown — «The power of vulnerability»',
+      inspNote:'Про то, что честность насчёт своей ошибки держит контакт с группой крепче, чем образ безупречного эксперта.',
+      link:'https://www.youtube.com/results?search_query=Brene+Brown+power+of+vulnerability+TED',
+      quote:'Какой провал года на самом деле был оплаченным обучением?'
+    },
+    5:{
+      tag:'Обучение', title:'Полка года',
+      lead:'Твоя библиотека — это список того, что изменило твои действия. Пять источников, которые сдвинули работу за год.',
+      practice:'Собери пять источников, которые реально изменили твою практику: книга, статья, подкаст, чужой вебинар, разговор в курилке на конференции.<br><br>Напротив каждого — одна фраза: <b>что ты теперь делаешь иначе</b>. Конкретно: раньше так, теперь так.<br><br>Бонус: из этого списка получаются отличные рекомендации клиентам и повод для письма.',
+      inspType:'Книга', inspTitle:'Чип и Дэн Хиз — «Сделано, чтобы прилипать»',
+      inspNote:'Классика про то, почему одни идеи запоминаются, а другие выветриваются за час. Для тренера — прямой рабочий инструмент.',
+      link:'https://www.google.com/search?q=Чип+Хиз+Сделано+чтобы+прилипать',
+      quote:'Какую одну книгу ты бы подарил каждому своему клиенту?'
+    },
+    6:{
+      tag:'Творчество', title:'Плейлист тренера',
+      lead:'У хорошей работы есть ритм. И у хорошего тренера тоже — только он ещё и звучит.',
+      practice:'Собери два мини-плейлиста по пять треков:<br><br><b>«Разогрев»</b> — под что ты входишь в работу за десять минут до старта. Что делает тебя громче внутри?<br><b>«Тишина»</b> — под что выдыхаешь после: дорога домой, чай, пустая голова.<br><br>Сохрани оба в любимом сервисе с понятными названиями — пусть будут под рукой в следующий раз.',
+      inspType:'Музыка', inspTitle:'Vince Guaraldi Trio — «Christmas Time Is Here»',
+      inspNote:'Джазовое Рождество из «Чарли Брауна». Идеальный фон, когда пишешь, собираешь коллаж или просто смотришь в окно.',
+      link:'https://www.youtube.com/results?search_query=Vince+Guaraldi+Christmas+Time+Is+Here',
+      quote:'Какая музыка возвращает тебя в ресурс быстрее всего?'
+    },
+    7:{
+      tag:'Механики', title:'Укради механику',
+      lead:'Половина сильных упражнений когда-то были чужими. Ты понял механику и собрал её заново под свою тему.',
+      practice:'Выпиши <b>три активности</b>, которые ты видел и подумал «о, классно»: у коллег, в чужих играх и симуляциях, в настолках, в квестах.<br><br>Для каждой разбери, что цепляет: структура, азарт, тишина, соревнование, смена ролей, риск? И как ты адаптируешь <b>этот механизм</b> под свою тему и свою группу.<br><br>Кради механику — и пересобирай под свою тему.',
+      inspType:'Книга', inspTitle:'Остин Клеон — «Кради как художник»',
+      inspNote:'Тонкая книжка, читается за вечер. Хорошо снимает страх «это уже придумали до меня» и запускает методическую смелость.',
+      link:'https://www.google.com/search?q=Остин+Клеон+Кради+как+художник',
+      quote:'Что ты откладываешь, потому что «неудобно повторять за коллегой»?'
+    },
+    8:{
+      tag:'Ресурс', title:'Аудит энергии',
+      lead:'Тренер работает собой. Вопрос «что меня заряжает» — часть профессиональной гигиены.',
+      practice:'Два списка за десять минут.<br><br><b>Заряжает:</b> моменты, которые дают подъём — когда группа включается, когда «дошло», когда случается живой спор, когда через месяц приходит письмо с результатом.<br><b>Сажает:</b> что выжимает — логистика, согласования, дорога, повторяющиеся темы, определённый тип клиента.<br><br>Дальше простой расчёт: в следующем году первого должно стать больше процентов на десять. Календарь и есть решение.',
+      inspType:'Книга', inspTitle:'Михай Чиксентмихайи — «Поток»',
+      inspNote:'Про состояние, в котором работа добавляет сил. У тренеров оно случается часто — полезно понять, из чего именно складывается.',
+      link:'https://www.google.com/search?q=Чиксентмихайи+Поток+психология+оптимального+переживания',
+      quote:'Сколько процентов твоего года было «потоком»?'
+    },
+    9:{
+      tag:'Стратегия', title:'Клиент следующего года',
+      lead:'Программы «для всех сразу» продаются хуже и приносят меньше удовольствия. Сузим круг.',
+      practice:'Опиши идеальную работу следующего года: кто эти люди, сколько их, зачем пришли, что у них болит, что скажут в конце — и какой способ работы им подходит.<br><br>Пиши как портрет <b>конкретного человека</b> — можно взять реального участника, с которым было особенно хорошо.<br><br>Теперь проверь: текущие программы заточены под него или под «широкий охват»?',
+      inspType:'Книга', inspTitle:'Саймон Синек — «Начни с почему»',
+      inspNote:'Помогает сформулировать, зачем клиенту идти именно к тебе.',
+      link:'https://www.google.com/search?q=Саймон+Синек+Начни+с+почему',
+      quote:'Какие группы ты оставил в прошлом году — и что стало лучше?'
+    },
+    10:{
+      tag:'Отношения', title:'Пять сообщений',
+      lead:'Самый недооценённый инструмент профессионального роста — написать людям, которые тебе помогли.',
+      practice:'Вспомни пять человек, благодаря которым год был лучше: клиент, коллега, тот, кто позвал на конференцию, тот, кто поддержал в неудачный момент.<br><br>Напиши каждому короткое сообщение. Конкретно: что именно он сделал и как это на тебя повлияло.<br><br><b>Отправь сегодня</b>, прямо сейчас, пока тёплое.',
+      inspType:'Выступление · 12 мин', inspTitle:'Celeste Headlee — «10 ways to have a better conversation»',
+      inspNote:'Десять правил, как слушать так, чтобы людям хотелось говорить. Базовый навык для любой аудитории.',
+      link:'https://www.youtube.com/results?search_query=Celeste+Headlee+10+ways+to+have+a+better+conversation+TED',
+      quote:'Кому ты не сказал спасибо, а стоило?'
+    },
+    11:{
+      tag:'Деньги', title:'Цена и ценность',
+      lead:'Главный вопрос года: за что именно мне платят.',
+      practice:'Открой последние предложения и проверь три вещи:<br><br>1) За что клиент платит на самом деле — за часы в календаре или за результат после?<br>2) Что входит в стоимость, а что ты делаешь сверху: диагностика, письма, доработка материалов, звонок через месяц?<br>3) Когда ты последний раз поднимал цену?<br><br>И отдельно — как соотносятся по цене разные способы твоей работы между собой. Выпиши <b>одно</b> изменение на следующий год.',
+      inspType:'Книга', inspTitle:'Крис Восс — «Никогда не идите на компромисс»',
+      inspNote:'Про переговоры спокойным голосом — а именно спокойствие помогает называть свою стоимость без извинений.',
+      link:'https://www.google.com/search?q=Крис+Восс+Никогда+не+идите+на+компромисс',
+      quote:'За что тебе платят, а за что ты до сих пор работаешь бесплатно?'
+    },
+    12:{
+      tag:'Мастерство', title:'Пять минут себя',
+      lead:'Себя со стороны видно редко. Раз в год стоит посмотреть.',
+      practice:'Запиши на телефон пять минут своей работы: как начинаешь, как держишь внимание, как закрываешь.<br><br>Посмотри <b>без звука</b>: поза, руки, куда смотришь, что делает лицо. Потом <b>со звуком</b>: темп, слова-паразиты, паузы, громкость.<br><br>Выбери <b>одну</b> вещь, которую поправишь на ближайшей работе. Одна правка за раз — так это и работает.',
+      inspType:'Выступление · 10 мин', inspTitle:'Julian Treasure — «How to speak so that people want to listen»',
+      inspNote:'Про голос, темп и тишину. Особенно про паузу — самый недооценённый инструмент ведущего.',
+      link:'https://www.youtube.com/results?search_query=Julian+Treasure+how+to+speak+so+that+people+want+to+listen',
+      quote:'Что бы ты сказал себе в первые тридцать секунд работы — если бы мог подсказать?'
+    },
+    13:{
+      tag:'Творчество', title:'Мудборд года',
+      lead:'Планы в таблице дисциплинируют. Образ года — тянет. Нужно и то, и другое.',
+      practice:'Собери визуальную карту следующего года: девять-двенадцать картинок, слов, цветов, которые описывают, каким ты хочешь его видеть — в работе и вне её.<br><br>Инструмент любой: заметки, Pinterest, распечатки, наклейки на ноутбуке. Главное — <b>повесить на виду</b>, чтобы карта попадалась на глаза каждый день.<br><br>И да, это можно делать в рабочее время. Это стратегическая сессия на одного.',
+      inspType:'Книга', inspTitle:'Джулия Кэмерон — «Путь художника»',
+      inspNote:'Если хочется не только мудборд, но и регулярной творческой практики. Курс на двенадцать недель, проверенный десятилетиями.',
+      link:'https://www.google.com/search?q=Джулия+Кэмерон+Путь+художника',
+      quote:'Какой цвет у твоего следующего года?'
+    },
+    14:{
+      tag:'Форматы', title:'Конструктор форматов',
+      lead:'Универсальный тренер держит в голове связки «тема × способ работы» и собирает программу под задачу.',
+      practice:'Собери матрицу: <b>пять своих тем</b> по вертикали и <b>четыре способа работы</b>, в которых ты силён, по горизонтали.<br><br>Отметь, где способ совпадает с темой идеально. Придумай один неожиданный дуэт: тему, которую ты привычно ведёшь одним способом, попробовать в двух других.<br><br>Один такой дуэт стоит проверить в первом квартале — он и станет новой строкой в твоей линейке.',
+      inspType:'Книга', inspTitle:'Джули Дирксен — «Искусство обучать»',
+      inspNote:'Про то, как взрослые на самом деле учатся: цикл, практика, рефлексия. Помогает подобрать способ работы под задачу.',
+      link:'https://www.google.com/search?q=Джули+Дирксен+Искусство+обучать',
+      quote:'Какой способ работы ты используешь чаще всего — и что случится, если поставить его на паузу?'
+    },
+    15:{
+      tag:'Творчество', title:'Письмо себе',
+      lead:'Есть вещи, которым нужна бумага, рука и тишина.',
+      practice:'Напиши письмо себе — тому, кто откроет его тридцать первого декабря следующего года.<br><br>Что ты хочешь помнить? Что прощаешь себе? Чего боишься и всё равно идёшь? Что обещаешь сохранить?<br><br>Пиши от руки. Заклей конверт, поставь дату вскрытия и убери туда, где найдёшь через год — в книгу, которую точно откроешь.',
+      inspType:'Музыка', inspTitle:'Max Richter — «On the Nature of Daylight»',
+      inspNote:'Пять минут струнных, под которые письмо пишется само. Включай в наушниках.',
+      link:'https://www.youtube.com/results?search_query=Max+Richter+On+the+Nature+of+Daylight',
+      quote:'Что бы ты хотел забыть к следующему декабрю?'
+    },
+    16:{
+      tag:'Сторителлинг', title:'История на три минуты',
+      lead:'Факты убеждают, истории — двигают. И у каждого тренера есть история, которую он ещё не рассказал.',
+      practice:'Придумай историю, которую расскажешь на следующей работе. Структура:<br><br>обычный человек → момент, когда всё пошло иначе → что он сделал → чем это закончилось → одна фраза-вывод.<br><br>Пусть это будет история про поворот. Проверь на близком человеке: дослушал до конца — структура работает; заскучал — режь первую половину.',
+      inspType:'Книга', inspTitle:'Аннет Симмонс — «The Story Factor»',
+      inspNote:'Про то, что истории убеждают сильнее аргументов, особенно в обучении взрослых. Читается как сборник приёмов.',
+      link:'https://www.google.com/search?q=Annette+Simmons+The+Story+Factor',
+      quote:'Какая история из твоего года стоит того, чтобы её рассказывали?'
+    },
+    17:{
+      tag:'Ресурс', title:'Двадцать минут тишины',
+      lead:'Самое трудное задание календаря — и самое ресурсное.',
+      practice:'Выйди на улицу на двадцать минут. Телефон — в кармане выключенным или в режиме полёта.<br><br>Задача — идти и смотреть. Дышать, замечать, слушать. Если полезли мысли про работу — запомни и отпусти, вернёшься к ним за столом.<br><br>Это твоё личное время, и в этом его смысл: голова, в которой всегда занято, перестаёт придумывать новое.',
+      inspType:'Книга', inspTitle:'Кэл Ньюпорт — «В работу с головой»',
+      inspNote:'Про ценность сфокусированного времени — и про то, почему тренеру, который весь день на людях, так нужны куски времени наедине с собой.',
+      link:'https://www.google.com/search?q=Кэл+Ньюпорт+В+работу+с+головой',
+      quote:'Когда ты последний раз был один — в тишине?'
+    },
+    18:{
+      tag:'Обратная связь', title:'Три вопроса',
+      lead:'Самый дешёвый и самый точный аудит программы — три вопроса от тех, кто в ней был.',
+      practice:'Напиши трём недавним участникам короткое сообщение:<br><br><i>«Хочу сделать программу лучше. Что тебе запомнилось — и что можно смело убрать?»</i><br><br>Два вопроса — ровно столько, сколько люди заполняют охотно. Запиши ответы как есть, даже неприятные, в одну заметку.<br><br>Потом посмотри через день, свежим взглядом. Там почти всегда есть один повторяющийся сигнал.',
+      inspType:'Книга', inspTitle:'Дуг Лемов — «Мастерство учителя»',
+      inspNote:'Про технику обратной связи и точность формулировок. Написано про школу, а переносится в бизнес-обучение почти целиком.',
+      link:'https://www.google.com/search?q=Дуг+Лемов+Мастерство+учителя',
+      quote:'Какая обратная связь прошла мимо — хотя её тебе говорили?'
+    },
+    19:{
+      tag:'Позиционирование', title:'Одна фраза',
+      lead:'Одна фраза о себе решает, как тебя выбирают: по цене или по смыслу.',
+      practice:'Сформулируй своё отличие <b>одной фразой</b> своими словами.<br><br>Формула: <i>«Я помогаю &lt;кому&gt; перестать &lt;что мешает&gt; и начать &lt;что хочется&gt;»</i>.<br><br>Проверь на человеке вне рынка — например, на родственнике. Понял с первого раза и пересказал своими словами — фраза работает.',
+      inspType:'Выступление · 21 мин', inspTitle:'Amy Cuddy — «Your body language may shape who you are»',
+      inspNote:'Про то, как телесная уверенность меняет то, как тебя слышат. Полезно перед разговором о деньгах.',
+      link:'https://www.youtube.com/results?search_query=Amy+Cuddy+your+body+language+may+shape+who+you+are+TED',
+      quote:'Что ты говоришь о себе, когда никто не готовит вопросы?'
+    },
+    20:{
+      tag:'Обучение', title:'Один навык',
+      lead:'Одна цель на год даёт больше, чем пять. Проверено.',
+      practice:'Выбери <b>один</b> навык на следующий год. Критерий: он даёт больше всего денег, радости или свободы.<br><br>Дальше — первый шаг меньше часа: найти курс и записаться, написать человеку, который это умеет, провести короткий эксперимент, разобрать один кейс.<br><br>Запиши шаг как задачу с конкретной датой.',
+      inspType:'Выступление · 6 мин', inspTitle:'Angela Duckworth — «Grit»',
+      inspNote:'Про упорство — и про то, что оно работает, когда цель одна. Хороший аргумент против «всё сразу».',
+      link:'https://www.youtube.com/results?search_query=Angela+Duckworth+grit+TED',
+      quote:'Какой навык ты осваиваешь уже третий год — и что мешает его закрыть?'
+    },
+    21:{
+      tag:'Ритуалы', title:'Как ты входишь',
+      lead:'Группа решает про тебя за первые три минуты — и в зале, и в зуме.',
+      practice:'Опиши свой ритуал старта: что ты делаешь в первые три минуты, всегда, при любой группе.<br><br>Если ритуала сейчас нет, придумай <b>три варианта</b>: вопрос в зал, десять секунд тишины, короткая история, музыка, просьба пересесть по одному признаку, вопрос в чат до начала. Выбери один и попробуй на ближайшей работе.<br><br>Ритуал даёт предсказуемость, из которой рождается доверие.',
+      inspType:'Музыка', inspTitle:'Hans Zimmer — «Time»',
+      inspNote:'Самый «вход в состояние» трек, какой я знаю. Послушай первые две минуты и обрати внимание, в какой момент распрямляются плечи.',
+      link:'https://www.youtube.com/results?search_query=Hans+Zimmer+Time+Inception',
+      quote:'Что должно произойти, чтобы группа поняла: «мы в хороших руках»?'
+    },
+    22:{
+      tag:'Смысл', title:'Профессия',
+      lead:'Раз в год полезно вспомнить, зачем ты это выбрал. Ответ обычно про людей.',
+      practice:'Закончи три предложения, не задумываясь, — пиши первое, что приходит:<br><br>«Моя работа важна, потому что…»<br>«Самый неожиданный момент года был…»<br>«Больше всего мне нравится, когда…»<br><br>Перечитай и подчеркни фразу, которая откликается сильнее всего. Это твой ответ на вопрос «зачем».',
+      inspType:'Музыка', inspTitle:'Louis Armstrong — «What a Wonderful World»',
+      inspNote:'Просто включи и послушай. Серьёзно, без иронии и без параллельных задач.',
+      link:'https://www.youtube.com/results?search_query=Louis+Armstrong+What+a+Wonderful+World',
+      quote:'Что ты даёшь людям, чего не даёт ни один учебник?'
+    },
+    23:{
+      tag:'Планирование', title:'Первый квартал',
+      lead:'Квартал — рабочий горизонт: достаточно долго, чтобы успеть, и достаточно коротко, чтобы держать фокус.',
+      practice:'<b>Три цели</b> на январь — март.<br><br>Для каждой: что будет считаться «сделано» — конкретно и измеримо, и какой первый шаг нужно сделать до пятнадцатого января.<br><br>Три цели — рабочий максимум для тренера, у которого параллельно идут проекты, группы и клиенты. Одна из трёх может быть про новую форму работы.',
+      inspType:'Книга', inspTitle:'Джеймс Клир — «Атомные привычки»',
+      inspNote:'Про системы: что делать в понедельник. Ровно то, что нужно после планирования.',
+      link:'https://www.google.com/search?q=Джеймс+Клир+Атомные+привычки',
+      quote:'Какая из трёх целей пугает — и значит, она настоящая?'
+    },
+    24:{
+      tag:'Финал', title:'Закрыть год',
+      lead:'Всё. Дальше — праздник.',
+      practice:'Закрой ноутбук. Налей то, что любишь.<br><br>Перечитай свой блокнот — от первого дня до этого. Выбери <b>одну вещь</b>, за которую благодарен году, и <b>одну</b>, которую забираешь с собой в следующий.<br><br>Скажи это вслух. Год закрыт.',
+      inspType:'Музыка', inspTitle:'Чайковский — «Танец феи Драже» из «Щелкунчика»',
+      inspNote:'Пять минут чистого новогоднего волшебства. Если хочется длиннее — «Времена года. Декабрь» или весь «Щелкунчик» целиком.',
+      link:'https://www.youtube.com/results?search_query=Чайковский+Танец+феи+Драже+Щелкунчик',
+      quote:'Каким ты хочешь войти в январь?'
+    }
+  };
+
+  var BOOK_ICON = '<path d="M4 6.4h4.2v12.2H4zM9.9 6.4h4.2v12.2H9.9z"/><path d="M15.6 7.6l4-1 1.9 11.4-4 1z"/>';
+
+  var modal    = document.getElementById('modal');
+  var panel    = modal.querySelector('.modal__panel');
+  var elDay    = document.getElementById('mDay');
+  var elTitle  = document.getElementById('mTitle');
+  var elLead   = document.getElementById('mLead');
+  var elPrac   = document.getElementById('mPractice');
+  var elInsp   = document.getElementById('mInspire');
+  var elQuote  = document.getElementById('mQuote');
+
+  function openDay(n){
+    var d = DAYS[n];
+    if(!d) return;
+
+    elDay.textContent   = 'День ' + (n < 10 ? '0' + n : n);
+    elTitle.textContent = d.title;
+    elLead.textContent  = d.lead;
+
+    elPrac.innerHTML = '<p>' + d.practice + '</p>';
+    elQuote.textContent = '«' + d.quote + '»';
+
+    var html = '<svg class="insp__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.05" stroke-linejoin="round" aria-hidden="true">' + BOOK_ICON + '</svg>' +
+      '<div class="insp__body">' +
+        '<div class="insp__type">' + d.inspType + '</div>' +
+        '<div class="insp__title">' + d.inspTitle + '</div>' +
+        '<div class="insp__note">' + d.inspNote + '</div>' +
+        (d.link ? '<a class="insp__link" href="' + d.link + '" target="_blank" rel="noopener">найти и открыть →</a>' : '') +
+      '</div>';
+    elInsp.innerHTML = html;
+
+    modal.classList.add('is-open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    panel.scrollTop = 0;
+  }
+
+  function closeModal(){
+    modal.classList.remove('is-open');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+
+  document.getElementById('grid').addEventListener('click', function(e){
+    var card = e.target.closest ? e.target.closest('.card') : null;
+    if(!card) return;
+    var n = parseInt(card.getAttribute('data-day'), 10);
+    if(n) openDay(n);
+  });
+
+  modal.addEventListener('click', function(e){
+    if(e.target.hasAttribute('data-close')) closeModal();
+  });
+
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && modal.classList.contains('is-open')) closeModal();
+  });
+
+  /* ---------- гирлянда ---------- */
+  (function(){
+    var g = document.getElementById('garland');
+    var n = Math.min(22, Math.max(10, Math.round(window.innerWidth / 46)));
+    for(var i = 0; i < n; i++){
+      var b = document.createElement('span');
+      b.className = 'bulb';
+      b.style.animationDelay = (i * 0.21).toFixed(2) + 's';
+      g.appendChild(b);
+    }
+  })();
+
+  /* ---------- снег ---------- */
+  (function(){
+    var cvs = document.getElementById('snow');
+    if(!cvs || !cvs.getContext) return;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var ctx = cvs.getContext('2d');
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var W = 0, H = 0, flakes = [];
+
+    function build(){
+      W = cvs.width  = Math.floor(window.innerWidth * dpr);
+      H = cvs.height = Math.floor(window.innerHeight * dpr);
+      cvs.style.width  = window.innerWidth + 'px';
+      cvs.style.height = window.innerHeight + 'px';
+      var count = Math.min(90, Math.round(window.innerWidth * window.innerHeight / 22000));
+      flakes = [];
+      for(var i = 0; i < count; i++){
+        flakes.push({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          r: (Math.random() * 1.6 + 0.5) * dpr,
+          s: (Math.random() * 0.28 + 0.1) * dpr,
+          d: Math.random() * Math.PI * 2,
+          o: Math.random() * 0.45 + 0.18
+        });
+      }
+    }
+
+    function draw(){
+      ctx.clearRect(0, 0, W, H);
+      for(var i = 0; i < flakes.length; i++){
+        var f = flakes[i];
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, 6.2832);
+        ctx.fillStyle = 'rgba(255,255,255,' + f.o + ')';
+        ctx.fill();
+      }
+    }
+
+    function tick(){
+      for(var i = 0; i < flakes.length; i++){
+        var f = flakes[i];
+        f.d += 0.008;
+        f.x += Math.sin(f.d) * 0.4 * dpr;
+        f.y += f.s;
+        if(f.y > H + 6){ f.y = -6; f.x = Math.random() * W; }
+        if(f.x < -10) f.x = W + 10;
+        if(f.x > W + 10) f.x = -10;
+      }
+      draw();
+      requestAnimationFrame(tick);
+    }
+
+    build(); draw();
+    if(!reduce) tick();
+
+    var t;
+    window.addEventListener('resize', function(){
+      clearTimeout(t);
+      t = setTimeout(function(){ build(); draw(); }, 200);
+    });
+  })();
+
+})();
+</script>
+</body>
+</html>
